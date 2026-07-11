@@ -37,7 +37,15 @@
   </script>
 
   <style>
-    .hero-gradient { background: linear-gradient(135deg, #1A0A2E 0%, #2D1557 50%, #1A0A2E 100%); }
+    @keyframes gradient-shift {
+      0%, 100% { background-position: 0% 50%; }
+      50%       { background-position: 100% 50%; }
+    }
+    .hero-gradient { background: linear-gradient(135deg, #1A0A2E 0%, #2D1557 25%, #4C1D95 50%, #2D1557 75%, #1A0A2E 100%); background-size: 300% 300%; animation: gradient-shift 10s ease infinite; }
+
+    /* Scroll reveal */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
     .gold-text {
       background: linear-gradient(135deg, #D4A574, #F0C896, #D4A574);
       -webkit-background-clip: text;
@@ -103,12 +111,12 @@
 <main>
 
 <!-- ===== HERO ===== -->
-<section class="hero-gradient pt-24 pb-20 md:pt-36 md:pb-28 relative overflow-hidden">
-  <div class="absolute top-16 right-0 w-[500px] h-[500px] rounded-full bg-primary/20 blur-3xl pointer-events-none"></div>
-  <div class="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-secondary/20 blur-3xl pointer-events-none"></div>
+<section id="hero-section" class="hero-gradient pt-24 pb-20 md:pt-36 md:pb-28 relative overflow-hidden">
+  <div id="hero-blob-1" class="absolute top-16 right-0 w-[500px] h-[500px] rounded-full bg-primary/20 blur-3xl pointer-events-none"></div>
+  <div id="hero-blob-2" class="absolute bottom-0 left-0 w-80 h-80 rounded-full bg-secondary/20 blur-3xl pointer-events-none"></div>
   <div class="absolute inset-0 dot-pattern pointer-events-none"></div>
 
-  <div class="max-w-6xl mx-auto px-4 relative z-10">
+  <div id="hero-content" class="max-w-6xl mx-auto px-4 relative z-10">
     <div class="grid md:grid-cols-2 gap-12 items-center">
 
       <!-- Copy -->
@@ -148,16 +156,16 @@
       <!-- Stats cards -->
       <div class="hidden md:flex flex-col gap-4 items-end">
         <div class="bg-white/10 backdrop-blur border border-white/20 rounded-2xl px-8 py-5 text-center w-48">
-          <div class="font-display text-4xl font-bold text-gold">4.9</div>
+          <div class="font-display text-4xl font-bold text-gold" data-count="4.9" data-dec="1">4.9</div>
           <div class="text-yellow-400 text-lg my-1">★★★★★</div>
           <div class="text-white/60 text-xs">143 reseñas en Google</div>
         </div>
         <div class="bg-white/10 backdrop-blur border border-white/20 rounded-2xl px-8 py-5 text-center w-48">
-          <div class="font-display text-4xl font-bold text-white">+6</div>
+          <div class="font-display text-4xl font-bold text-white" data-count="6" data-prefix="+">+6</div>
           <div class="text-white/60 text-xs mt-1">años de experiencia</div>
         </div>
         <div class="bg-white/10 backdrop-blur border border-white/20 rounded-2xl px-8 py-5 text-center w-48">
-          <div class="font-display text-4xl font-bold text-secondary">1K+</div>
+          <div class="font-display text-4xl font-bold text-secondary" data-count="1000" data-k="true">1K+</div>
           <div class="text-white/60 text-xs mt-1">clientas satisfechas</div>
         </div>
       </div>
@@ -168,9 +176,9 @@
 <!-- ===== STATS MOBILE ===== -->
 <section class="bg-white border-b border-gray-100 py-6 md:hidden">
   <div class="grid grid-cols-3 divide-x divide-gray-100 text-center">
-    <div class="px-2"><div class="font-display text-2xl font-bold text-primary">1K+</div><div class="text-gray-400 text-xs mt-0.5">clientas</div></div>
-    <div class="px-2"><div class="font-display text-2xl font-bold text-primary">6 años</div><div class="text-gray-400 text-xs mt-0.5">experiencia</div></div>
-    <div class="px-2"><div class="font-display text-2xl font-bold text-primary">4.9 ⭐</div><div class="text-gray-400 text-xs mt-0.5">Google</div></div>
+    <div class="px-2"><div class="font-display text-2xl font-bold text-primary" data-count="1000" data-k="true">1K+</div><div class="text-gray-400 text-xs mt-0.5">clientas</div></div>
+    <div class="px-2"><div class="font-display text-2xl font-bold text-primary" data-count="6" data-suffix=" años">6 años</div><div class="text-gray-400 text-xs mt-0.5">experiencia</div></div>
+    <div class="px-2"><div class="font-display text-2xl font-bold text-primary" data-count="4.9" data-dec="1" data-suffix=" ⭐">4.9 ⭐</div><div class="text-gray-400 text-xs mt-0.5">Google</div></div>
   </div>
 </section>
 
@@ -644,9 +652,10 @@
 
 <!-- ===== JS ===== -->
 <script>
+  // ===== FORM → WHATSAPP =====
   document.getElementById('contact-form').addEventListener('submit', function(e) {
     e.preventDefault();
-    const nombre  = document.getElementById('nombre').value.trim();
+    const nombre   = document.getElementById('nombre').value.trim();
     const telefono = document.getElementById('telefono').value.trim();
     const servicio = document.getElementById('servicio').value;
     const mensaje  = document.getElementById('mensaje').value.trim();
@@ -654,6 +663,7 @@
     window.open('https://wa.me/5213326101050?text=' + encodeURIComponent(texto), '_blank');
   });
 
+  // ===== SMOOTH SCROLL =====
   document.querySelectorAll('a[href^="#"]').forEach(a => {
     a.addEventListener('click', function(e) {
       const target = document.querySelector(this.getAttribute('href'));
@@ -661,8 +671,116 @@
     });
   });
 
+  // ===== HEADER SHADOW =====
   window.addEventListener('scroll', () => {
     document.querySelector('header').classList.toggle('shadow-xl', window.scrollY > 50);
+  }, { passive: true });
+
+  // ===== 1. SCROLL REVEAL =====
+  const revealItems = [
+    ...document.querySelectorAll('#servicios .text-center > *'),
+    ...document.querySelectorAll('#por-que .text-center > *'),
+    ...document.querySelectorAll('#galeria .text-center > *'),
+    ...document.querySelectorAll('#testimonios .text-center > *'),
+    ...document.querySelectorAll('#contacto .text-center > *'),
+    ...document.querySelectorAll('.service-card'),
+    ...document.querySelectorAll('#por-que .group'),
+    ...document.querySelectorAll('.gallery-card'),
+    ...document.querySelectorAll('#testimonios .rounded-2xl.p-7'),
+    document.querySelector('#contacto .bg-accent.rounded-3xl'),
+    document.querySelector('#contacto .flex.flex-col.gap-5'),
+  ].filter(Boolean);
+
+  // Stagger grid children
+  ['#servicios .grid', '#por-que .grid', '#galeria .grid', '#testimonios .grid'].forEach(sel => {
+    const grid = document.querySelector(sel);
+    if (!grid) return;
+    [...grid.children].forEach((child, i) => { child.style.transitionDelay = `${i * 0.1}s`; });
+  });
+
+  revealItems.forEach(el => el.classList.add('reveal'));
+
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+
+  revealItems.forEach(el => revealObs.observe(el));
+
+  // ===== 2. COUNTERS =====
+  function animateCounter(el) {
+    const target   = parseFloat(el.dataset.count);
+    const decimals = parseInt(el.dataset.dec || '0');
+    const prefix   = el.dataset.prefix || '';
+    const suffix   = el.dataset.suffix || '';
+    const isK      = el.dataset.k === 'true';
+    const duration = 1800;
+    const t0       = performance.now();
+
+    function tick(now) {
+      const ease    = 1 - Math.pow(1 - Math.min((now - t0) / duration, 1), 3);
+      const current = target * ease;
+      if (isK) {
+        el.textContent = Math.floor(current / 1000) + 'K+';
+      } else if (decimals > 0) {
+        el.textContent = prefix + current.toFixed(decimals) + suffix;
+      } else {
+        el.textContent = prefix + Math.floor(current) + suffix;
+      }
+      if (ease < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  const counterObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting && !e.target.dataset.counted) {
+        e.target.dataset.counted = 'true';
+        animateCounter(e.target);
+        counterObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('[data-count]').forEach(el => counterObs.observe(el));
+
+  // ===== 3. PARALLAX =====
+  const heroSection = document.getElementById('hero-section');
+  const heroContent = document.getElementById('hero-content');
+  const heroBlob1   = document.getElementById('hero-blob-1');
+  const heroBlob2   = document.getElementById('hero-blob-2');
+
+  if (heroSection && heroContent) {
+    [heroContent, heroBlob1, heroBlob2].forEach(el => { if (el) el.style.willChange = 'transform'; });
+
+    window.addEventListener('scroll', () => {
+      const s = window.scrollY;
+      if (s < heroSection.offsetHeight * 1.2) {
+        heroContent.style.transform = `translateY(${s * 0.12}px)`;
+        if (heroBlob1) heroBlob1.style.transform = `translateY(${s * 0.25}px)`;
+        if (heroBlob2) heroBlob2.style.transform = `translateY(${s * 0.18}px)`;
+      }
+    }, { passive: true });
+  }
+
+  // ===== 4. 3D HOVER EN CARDS DE SERVICIOS =====
+  document.querySelectorAll('.service-card').forEach(card => {
+    card.style.willChange = 'transform';
+
+    card.addEventListener('mouseenter', () => {
+      card.style.transition = 'transform 0.1s ease, box-shadow 0.3s ease';
+    });
+    card.addEventListener('mousemove', (e) => {
+      const r    = card.getBoundingClientRect();
+      const rotX = ((e.clientY - r.top  - r.height / 2) / r.height) * -12;
+      const rotY = ((e.clientX - r.left - r.width  / 2) / r.width)  *  12;
+      card.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px) scale(1.01)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transition = 'transform 0.45s ease, box-shadow 0.3s ease';
+      card.style.transform  = '';
+    });
   });
 </script>
 
